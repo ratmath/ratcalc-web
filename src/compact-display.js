@@ -46,7 +46,7 @@ export function directedScientific(value, significant, direction) {
   while (magnitude.lessThan(ten.pow(exponent))) exponent -= 1;
   while (!magnitude.lessThan(ten.pow(exponent + 1))) exponent += 1;
   const scaled = rational.divide(ten.pow(exponent - significant + 1));
-  const units = direction === "down" ? scaled.floor() : scaled.ceil();
+  const units = BigInt(direction === "down" ? scaled.floor() : scaled.ceil());
   const negative = units < 0n;
   const text = (negative ? -units : units).toString();
   const shift = exponent + (text.length - significant);
