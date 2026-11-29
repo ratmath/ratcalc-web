@@ -24,6 +24,12 @@ literals, and Core results are shown exactly.
 0.30000000000000004 (inexact JS number; R`…` keeps it exact)
 ```
 
+- The whole RatMath Shelf (npm `ratmath`) is in scope by library name:
+  `linalg.det([[1, 2], [3, 4]])`, `stats.mean([1, 2, 3])`,
+  `symbolic.simplify("(x^2 - 1)/(x - 1)")`; `help("shelf")` lists the
+  libraries. It is about 4 MB, so the page loads it as separate chunks
+  (`docs/shelf-*.js`) after the first paint; until it arrives the Shelf names
+  say they are still loading. Core, `R` and `A` are ready at once.
 - Literals inside ``R`…` `` use RiX's spelling: `3.~7~15~1`, `2.5_^-2` (no `E`),
   `0xff.8`, `1.2[3:6]`; ``R.base(16)`ff.8` `` reads another base.
 - `sum`, `product`, `seq`, `range` replace the old `SUM`/`PROD`/`SEQ`.
