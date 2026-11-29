@@ -4,7 +4,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build-web": "bun build src/web-calc.js --outfile docs/calc.js --format esm --target browser",
+        "build-web": "rm -f docs/shelf-*.js && bun build src/web-calc.js --outdir docs --splitting --entry-naming calc.[ext] --chunk-naming shelf-[hash].[ext] --format esm --target browser",
         "build-stern-brocot": "bun build src/stern-brocot-web.js --outfile docs/stern-brocot.js --format esm --target browser && bun run build-ratree-worker",
         "build-showcase": "bun build src/showcase.js --outfile docs/showcase.js --format esm --target browser",
         "build-library": "bun build index.js --outfile docs/ratmath.js --format esm --target browser",
@@ -16,7 +16,8 @@
     "dependencies": {
         "@ratmath/analytic": "workspace:*",
         "@ratmath/core": "workspace:*",
-        "ratcalc": "workspace:*"
+        "ratcalc": "workspace:*",
+        "ratmath": "workspace:*"
     },
     "devDependencies": {},
     "description": "RatMath web pages: RatCalc (a JavaScript calculator with exact arithmetic), Stern-Brocot explorer, showcase"

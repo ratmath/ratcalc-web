@@ -32,14 +32,21 @@ export function saveDrafts(storage, drafts) {
 }
 
 export class WebCalculator {
-  constructor(root = document, storage = globalThis.localStorage) {
+  constructor(root = document, storage = globalThis.localStorage, options = {}) {
     this.root = root;
     this.history = [];
     this.historyIndex = -1;
     this.transcript = [];
     this.mobileInput = "";
     this.visualization = null;
-    this.session = createSession({ onClear: () => this.clearOutput() });
+    this.session = createSession({ onClear: () => this.clearOutput(), shelfLoading: Boolean(options.loadShelf) });
+    // The RatMath Shelf (npm `ratmath`) is large, so the page loads it after
+    // the first paint; until then its names say they are still loading.
+    this.shelfReady = options.loadShelf
+      ? Promise.resolve().then(options.loadShelf).then(
+        (shelf) => { this.session.useShelf(shelf); return true; },
+        (error) => { this.session.shelfFailed(); console.warn("RatCalc: the RatMath Shelf did not load", error); return false; })
+      : Promise.resolve(false);
     this.drafts = loadDrafts(storage);
     this.storage = storage;
     this.elements();
@@ -343,6 +350,7 @@ export class WebCalculator {
     welcome.innerHTML = `
       <div class="output-line no-mobile" style="color: #059669; font-weight: 600;">Welcome to RatCalc — JavaScript with exact rational arithmetic.</div>
       <div class="output-line no-mobile">Try <code>R\`1:2 + 3\`</code>, <code>let x = R\`1/3\`</code>, or <code>[1, 2, 3].map(n =&gt; R\`1/\${n}\`)</code>.</div>
+      <div class="output-line no-mobile">The whole RatMath Shelf is here too: <code>linalg.det([[1, 2], [3, 4]])</code>, <code>stats.mean([1, 2, 3])</code>; <code>help("shelf")</code> lists the libraries.</div>
       <div class="output-line no-mobile">Type <code>help()</code> or use the Help button.</div>`;
     this.output.appendChild(welcome);
   }
@@ -419,5 +427,5 @@ export class WebCalculator {
 }
 
 if (typeof document !== "undefined" && typeof document.getElementById === "function" && document.getElementById("calculatorInput")) {
-  globalThis.ratcalc = new WebCalculator(document);
+  globalThis.ratcalc = new WebCalculator(document, globalThis.localStorage, { loadShelf: () => import("ratmath") });
 }
